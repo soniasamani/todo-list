@@ -60,7 +60,7 @@ function TodosPage() {
         const paramsObject = {
           sortBy,
           sortDirection,
-          page: String(page),
+          page: String(page + 1),
           limit: String(limit),
         };
 
