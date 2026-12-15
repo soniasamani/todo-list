@@ -42,6 +42,10 @@ function ProfilePage() {
   ).length;
 
   const activeTodos = totalTodos - completedTodos;
+  const completionPercentage =
+  totalTodos === 0
+    ? 0
+    : Math.round((completedTodos / totalTodos) * 100);
 
   return (
     <div>
@@ -61,6 +65,7 @@ function ProfilePage() {
           <li>Total Todos: {totalTodos}</li>
           <li>Completed Todos: {completedTodos}</li>
           <li>Active Todos: {activeTodos}</li>
+          <li>Completion Percentage: {completionPercentage}%</li>
         </ul>
       )}
     </div>
