@@ -1,4 +1,3 @@
-
 import { useMemo } from 'react';
 import TodoListItem from './TodoListItem.jsx';
 
@@ -7,21 +6,55 @@ function TodoList({
   onCompleteTodo,
   onUpdateTodo,
   dataVersion,
+  statusFilter,
 }) {
   const filteredTodoList = useMemo(() => {
+    let filteredTodos;
+
+    switch (statusFilter) {
+      case 'completed':
+        filteredTodos = todoList.filter(
+          (todo) => todo.isCompleted
+        );
+        break;
+
+      case 'active':
+        filteredTodos = todoList.filter(
+          (todo) => !todo.isCompleted
+        );
+        break;
+
+      case 'all':
+      default:
+        filteredTodos = todoList;
+    }
+
     return {
       version: dataVersion,
-      todos: todoList.filter(todo => todo.isCompleted === false),
+      todos: filteredTodos,
     };
-  }, [todoList, dataVersion]);
+  }, [todoList, dataVersion, statusFilter]);
+
+  const getEmptyMessage = () => {
+    switch (statusFilter) {
+      case 'completed':
+        return 'No completed todos yet.';
+
+      case 'active':
+        return 'No active todos.';
+
+      default:
+        return 'Add a todo above to get started.';
+    }
+  };
 
   return (
     <>
       {filteredTodoList.todos.length === 0 ? (
-        <p>Add todo above to get started</p>
+        <p>{getEmptyMessage()}</p>
       ) : (
         <ul>
-          {filteredTodoList.todos.map(todo => (
+          {filteredTodoList.todos.map((todo) => (
             <TodoListItem
               key={todo.id}
               todo={todo}
@@ -36,4 +69,3 @@ function TodoList({
 }
 
 export default TodoList;
-
