@@ -1,4 +1,4 @@
-import './App.css';
+import styles from './App.module.css';
 import { Routes, Route } from 'react-router';
 import HomePage from './pages/HomePage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
@@ -11,10 +11,11 @@ import Header from './shared/Header.jsx';
 
 function App() {
   return (
-    <>
+    <div className={styles.container}>
       <Header />
 
-      <Routes>
+      <main className={styles.mainContent}>
+        <Routes>
         <Route path="/" element={<HomePage />} />
 
         <Route path="/about" element={<AboutPage />} />
@@ -40,8 +41,9 @@ function App() {
         />
 
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </>
+        </Routes>
+      </main>
+    </div>
   );
 }
 

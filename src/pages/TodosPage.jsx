@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useSearchParams } from 'react-router';
 import StatusFilter from '../shared/StatusFilter.jsx';
+import styles from './TodosPage.module.css';
 
 function TodosPage() {
   const { token } = useAuth();
@@ -265,7 +266,7 @@ function TodosPage() {
     }
   }
   return (
-    <div>
+    <div className={styles.todosPage}>
       {error && (
         <div role="alert">
           <p>{error}</p>
@@ -362,6 +363,7 @@ function TodosPage() {
         <button
           type="button"
           onClick={() => handlePageChange(page + 1)}
+          disabled={isTodoListLoading || todoList.length < limit}
         >
           Next
         </button>
