@@ -2,65 +2,106 @@ import { useState } from 'react';
 import TextInputWithLabel from '../../../shared/TextInputWithLabel.jsx';
 import { isValidTodoTitle } from '../../../utils/todoValidation.js';
 
-function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
-    const [isEditing, setIsEditing] = useState(false);
-    const [workingTitle, setWorkingTitle] = useState(todo.title);
+function TodoListItem({ todo, onUpdateTodo }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [workingTitle, setWorkingTitle] = useState(todo.title);
 
-    function handleEdit(event) {
-      setWorkingTitle(event.target.value);
-    }
+  const isCompleted =
+    todo.isCompleted === true ||
+    todo.isCompleted === 1 ||
+    todo.isCompleted === 'true';
 
-    function handleCancel() {
-      setWorkingTitle(todo.title);
-      setIsEditing(false);
-    }
+  function handleEdit(event) {
+    event.preventDefault();
+    setWorkingTitle(todo.title);
+    setIsEditing(true);
+  }
 
-    function handleUpdate(event) {
-      if (!isEditing) return;
-    
-      event.preventDefault();
-      if (!isValidTodoTitle(workingTitle)) return;
-    
-      onUpdateTodo({ ...todo, title: workingTitle });
-    
-      setIsEditing(false);
-    }
-    return (
-      <li>
-        <form onSubmit={handleUpdate}>
-          
-         {isEditing ? (
-           <>
-             <TextInputWithLabel
-              value={workingTitle}
-              onChange={handleEdit}
-            />
-             <button type="button" onClick={handleCancel}>
-               Cancel
-             </button>
-             <button
-               type="button"
-               onClick={handleUpdate}
-               disabled={!isValidTodoTitle(workingTitle)}
-             >
-               Update
-             </button>
-           </>
-        ) : (
+  function handleChange(event) {
+    setWorkingTitle(event.target.value);
+  }
 
+  function handleCancel() {
+    setWorkingTitle(todo.title);
+    setIsEditing(false);
+  }
+
+  function handleToggleComplete(event) {
+    onUpdateTodo({
+      ...todo,
+      isCompleted: event.target.checked,
+    });
+  }
+
+  function handleUpdate(event) {
+    event.preventDefault();
+
+    if (!isEditing) return;
+
+    const updatedTitle = workingTitle.trim();
+
+    if (!isValidTodoTitle(updatedTitle)) return;
+
+    onUpdateTodo({
+      ...todo,
+      title: updatedTitle,
+      isCompleted,
+    });
+
+    setIsEditing(false);
+  }
+
+  return (
+    <li>
+      <form onSubmit={handleUpdate}>
+        {isEditing ? (
           <>
-           <label>
-             <input type="checkbox" id={`checkbox${todo.id}`} checked={todo.isCompleted}  onChange={() => onCompleteTodo(todo.id)}/>
-           </label>
-           <span onClick={() => setIsEditing(true)}>
-             {todo.title}
-           </span>
+            <TextInputWithLabel
+              elementId={`editTodo${todo.id}`}
+              labelText="Edit Todo"
+              value={workingTitle}
+              onChange={handleChange}
+            />
+
+            <button
+              type="button"
+              onClick={handleCancel}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              onClick={handleUpdate}
+              disabled={!isValidTodoTitle(workingTitle)}
+            >
+              Update
+            </button>
+          </>
+        ) : (
+          <>
+            <input
+              type="checkbox"
+              id={`checkbox${todo.id}`}
+              checked={isCompleted}
+              onChange={handleToggleComplete}
+              aria-label={`Toggle completion of ${todo.title}`}
+            />
+
+            <span>{todo.title}</span>
+
+            <button
+              type="button"
+              onClick={handleEdit}
+              aria-label={`Edit ${todo.title}`}
+            >
+              Edit
+            </button>
           </>
         )}
-        </form>
-      </li>
-    );
-  }
-  
-  export default TodoListItem;
-  
+      </form>
+    </li>
+  );
+}
+
+export default TodoListItem;
